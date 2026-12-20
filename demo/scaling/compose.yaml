@@ -1,0 +1,51 @@
+# Demo F: API หลาย instance หลัง load balancer (รันบนเครื่องผู้สอน ไม่ใช่ใน Codespaces)
+#   docker compose -f demo/scaling/compose.yaml up -d --build --scale api=3
+# ขั้นตอนทั้งหมดอยู่ใน demo/scaling.md
+name: scaling-demo
+
+services:
+  lb:
+    image: nginx:1.27-alpine
+    ports:
+      - '8080:80'
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: ../..
+      dockerfile: demo/scaling/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/shop
+      REDIS_URL: redis://redis:6379
+      SESSION_STORE: ${SESSION_STORE:-memory}
+    cpus: 1
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: shop
+    # จำกัด DB ไว้ 2 CPU ให้เห็นว่าเพิ่ม API แล้ว DB กลายเป็นคอขวด
+    cpus: 2
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d shop']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+
+volumes:
+  pgdata:

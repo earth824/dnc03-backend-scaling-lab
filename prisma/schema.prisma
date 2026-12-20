@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/prisma/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  orders       Order[]
+
+  @@map("users")
+}
+
+model Product {
+  id       Int         @id @default(autoincrement())
+  name     String
+  category String
+  price    Int
+  items    OrderItem[]
+
+  @@map("products")
+}
+
+model Order {
+  id         Int         @id @default(autoincrement())
+  userId     Int         @map("user_id")
+  status     String
+  total           Int
+  shippingAddress String      @map("shipping_address")
+  emailSent       Boolean     @default(false) @map("email_sent")
+  createdAt  DateTime    @default(now()) @map("created_at")
+  user       User        @relation(fields: [userId], references: [id])
+  items      OrderItem[]
+  sentEmails SentEmail[]
+
+  // TODO lab-a: หน้าประวัติออเดอร์ค้นด้วย user_id แล้วเรียงตาม created_at
+  //             ตอนนี้ตารางนี้ยังไม่มี index ช่วยเลย (Prisma ไม่สร้าง index ให้ foreign key เอง)
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int     @map("order_id")
+  productId Int     @map("product_id")
+  quantity  Int
+  price     Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+// ใช้ใน demo D: เก็บอีเมลที่ "ส่ง" ไปแล้ว เพื่อนับว่าลูกค้าได้อีเมลกี่ฉบับ
+model SentEmail {
+  id      Int      @id @default(autoincrement())
+  orderId Int      @map("order_id")
+  sentAt  DateTime @default(now()) @map("sent_at")
+  order   Order    @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@map("sent_emails")
+}

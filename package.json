@@ -1,0 +1,61 @@
+{
+  "name": "backend-scaling-lab",
+  "version": "1.0.0",
+  "description": "Lab ประกอบคอร์ส Backend Scaling Concepts: index, N+1, cache, rate limit, queue, scaling",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "nest build",
+    "start": "nest start",
+    "start:dev": "nest start --watch",
+    "start:prod": "node dist/main",
+    "worker": "nest start --entryFile demo-d-queue/worker",
+    "postinstall": "prisma generate",
+    "db:setup": "prisma migrate deploy && pnpm seed",
+    "seed": "tsx scripts/seed.ts",
+    "check": "tsx scripts/check.ts",
+    "explain": "tsx scripts/explain.ts",
+    "hit": "tsx scripts/hit.ts",
+    "flood": "tsx scripts/flood.ts",
+    "solution": "tsx scripts/solution.ts",
+    "lint": "oxlint --type-aware src/ scripts/",
+    "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.ts\""
+  },
+  "dependencies": {
+    "@nestjs/bullmq": "^12.0.2",
+    "@nestjs/common": "^12.7.3",
+    "@nestjs/config": "^12.1.1",
+    "@nestjs/core": "^12.7.3",
+    "@nestjs/platform-express": "^12.7.3",
+    "@nestjs/throttler": "^6.8.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "argon2": "^0.45.2",
+    "bullmq": "^6.9.0",
+    "dotenv": "^18.0.10",
+    "ioredis": "^6.2.0",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/schematics": "^12.0.17",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "prettier": "^3.10.3",
+    "prisma": "^7.10.1",
+    "source-map-support": "^0.5.21",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3"
+  }
+}

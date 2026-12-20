@@ -1,0 +1,21 @@
+{
+  "name": "backend-scaling-lab",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "shutdownAction": "stopCompose",
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "API" }
+  },
+  "postCreateCommand": "npm install -g pnpm@12.30.1 && pnpm install && pnpm db:setup",
+  "customizations": {
+    "vscode": {
+      "extensions": ["Prisma.prisma", "humao.rest-client"]
+    }
+  }
+}

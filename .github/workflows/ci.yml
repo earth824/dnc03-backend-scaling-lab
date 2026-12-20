@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main, solution]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit -p tsconfig.json
+      - run: pnpm build
+
+  # เฉลยต้องสร้างต่อจาก main ล่าสุดเสมอ ไม่อย่างนั้น pnpm solution จะดึงไฟล์ที่ไม่ตรงกับโจทย์
+  solution-up-to-date:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: solution มี commit ล่าสุดของ main แล้วหรือยัง
+        run: |
+          git fetch origin main solution
+          if git merge-base --is-ancestor origin/main origin/solution; then
+            echo "✅ solution ตาม main ทันแล้ว"
+          else
+            echo "::error::branch solution ยังไม่มี commit ล่าสุดของ main · รัน: git checkout solution && git merge main && git push"
+            exit 1
+          fi
