@@ -53,7 +53,7 @@ scale 3
 pnpm dlx autocannon -c 20 -d 10 localhost:8080/cpu
 ```
 
-เทียบ `Req/Sec` · 3 instance รับได้มากกว่าเกือบ 3 เท่า (แต่ละ instance จำกัดไว้ 1 CPU)
+เทียบ `Req/Sec` · 3 instance รับได้ประมาณ 2–3 เท่า (แต่ละ instance จำกัดไว้ 1 CPU · เครื่องทดสอบได้ 95 → 235 req/s)
 
 ## 4. แต่คอขวดมักอยู่ที่ DB (3 นาที)
 
@@ -66,7 +66,7 @@ scale 3
 pnpm dlx autocannon -c 20 -d 10 localhost:8080/users/123/orders
 ```
 
-`Req/Sec` แทบไม่เพิ่ม · เปิด `docker stats` ดูคู่กัน: postgres ใช้ CPU เต็มโควตา 2 CPU ส่วน api ว่าง (สไลด์ "อย่าเพิ่ง scale: คอขวดมักอยู่ที่ DB") · แก้ที่ DB (index) ได้ผลมากกว่าเพิ่ม server
+`Req/Sec` แทบไม่เพิ่ม (เครื่องทดสอบได้ 8 → 7 req/s) · เปิด `docker stats` ในอีก terminal ระหว่างยิง จะเห็นว่า postgres ทำงานหนัก ส่วน api แทบว่าง (สไลด์ "อย่าเพิ่ง scale: คอขวดมักอยู่ที่ DB") · แก้ที่ DB (index) ได้ผลมากกว่าเพิ่ม server
 
 ## เก็บของ
 
