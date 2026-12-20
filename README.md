@@ -42,5 +42,5 @@ src/
 
 ## สำหรับผู้ดูแล repo
 
-- แก้ `main` แล้วต้อง merge `main` เข้า `solution` ด้วยทุกครั้ง (CI จะเตือนถ้าลืม)
+- แก้ `main` แล้วต้อง merge `main` เข้า `solution` ด้วยทุกครั้ง ไม่อย่างนั้น `pnpm solution` จะดึงไฟล์เฉลยเวอร์ชันเก่ามาวางทับโค้ดใหม่ · เช็คได้ด้วย `git merge-base --is-ancestor main solution && echo ตามทัน`
 - รันนอก devcontainer: เตรียม Postgres 17 และ Redis 7 เอง คัดลอก `.env.example` เป็น `.env` แล้วแก้ URL ให้ตรง จากนั้น `pnpm install && pnpm db:setup`
