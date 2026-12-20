@@ -41,7 +41,7 @@ async function main() {
 
   await step(
     'ล้างข้อมูลเดิม',
-    'TRUNCATE sent_emails, order_items, orders, products, users RESTART IDENTITY CASCADE',
+    'TRUNCATE order_items, orders, products, users RESTART IDENTITY CASCADE',
   );
 
   await step(
@@ -69,7 +69,7 @@ async function main() {
   const stride = Math.floor(ORDERS / TARGET_USER_ORDERS);
   await step(
     `orders ${ORDERS.toLocaleString()} ใบ`,
-    `INSERT INTO orders (user_id, status, total, shipping_address, email_sent, created_at)
+    `INSERT INTO orders (user_id, status, total, shipping_address, created_at)
      SELECT CASE WHEN g % $4::int = 0 AND g / $4::int <= $5::int THEN $1
                  WHEN u >= $1 THEN u + 1 ELSE u END,
             (ARRAY['paid','shipped','delivered','cancelled'])[1 + floor(random() * 4)::int],
@@ -79,7 +79,6 @@ async function main() {
               || ' แขวง' || (ARRAY['คลองตันเหนือ','จตุจักร','ห้วยขวาง','สามเสนใน','บางรัก','ทุ่งมหาเมฆ'])[1 + g % 6]
               || ' เขต' || (ARRAY['วัฒนา','จตุจักร','ห้วยขวาง','พญาไท','บางรัก','สาทร'])[1 + g % 6]
               || ' กรุงเทพมหานคร ' || (10100 + (g % 40) * 10),
-            true,
             now() - random() * interval '2 years'
      FROM (SELECT g, 1 + floor(random() * ($2::int - 1))::int AS u
            FROM generate_series(1, $3::int) g) s`,

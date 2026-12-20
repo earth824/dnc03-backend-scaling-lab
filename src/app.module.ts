@@ -8,8 +8,6 @@ import { LabAModule } from './lab-a-index/lab-a.module.js';
 import { LabBModule } from './lab-b-n-plus-1/lab-b.module.js';
 import { LabCModule } from './lab-c-cache/lab-c.module.js';
 import { LabEModule } from './lab-e-rate-limit/lab-e.module.js';
-import { DemoDModule } from './demo-d-queue/demo-d.module.js';
-import { DemoFModule } from './demo-f-scaling/demo-f.module.js';
 
 @Module({
   imports: [
@@ -20,8 +18,6 @@ import { DemoFModule } from './demo-f-scaling/demo-f.module.js';
     LabBModule,
     LabCModule,
     LabEModule,
-    DemoDModule,
-    DemoFModule,
   ],
   controllers: [HealthController],
 })

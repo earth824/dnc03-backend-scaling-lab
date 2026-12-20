@@ -1,7 +1,7 @@
 {
   "name": "backend-scaling-lab",
   "version": "1.0.0",
-  "description": "Lab ประกอบคอร์ส Backend Scaling Concepts: index, N+1, cache, rate limit, queue, scaling",
+  "description": "Lab ประกอบคอร์ส Backend Scaling Concepts: index, N+1, cache, rate limit",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -14,7 +14,6 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main",
-    "worker": "nest start --entryFile demo-d-queue/worker",
     "postinstall": "prisma generate",
     "db:setup": "prisma migrate deploy && pnpm seed",
     "seed": "tsx scripts/seed.ts",
@@ -27,7 +26,6 @@
     "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.ts\""
   },
   "dependencies": {
-    "@nestjs/bullmq": "^12.0.2",
     "@nestjs/common": "^12.7.3",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.7.3",
@@ -36,7 +34,6 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "argon2": "^0.45.2",
-    "bullmq": "^6.9.0",
     "dotenv": "^18.0.10",
     "ioredis": "^6.2.0",
     "pg": "^8.23.1",
