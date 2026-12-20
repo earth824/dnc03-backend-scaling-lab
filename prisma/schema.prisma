@@ -1,6 +1,9 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/prisma/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/prisma/generated/prisma"
+  // ระบุให้ชัด ไม่ให้ Prisma เดาจาก tsconfig (ใน Docker build ตอน generate ยังไม่มี tsconfig)
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {

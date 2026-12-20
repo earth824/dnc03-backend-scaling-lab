@@ -6,7 +6,8 @@ WORKDIR /app
 # ติดตั้ง package ก่อน copy โค้ด จะได้ใช้ cache ของ Docker ได้เมื่อแก้แค่โค้ด
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml prisma.config.ts ./
 COPY prisma ./prisma
-ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
+ENV DATABASE_URL=postgresql://build:build@localhost:5432/build \
+    PRISMA_HIDE_UPDATE_MESSAGE=1
 RUN pnpm install --frozen-lockfile
 
 COPY . .

@@ -8,6 +8,8 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/shop
       REDIS_URL: redis://redis:6379
       PORT: '3000'
+      # ไม่ให้ Prisma ชวนอัปเกรดเป็นเวอร์ชันใหม่ (lab นี้ใช้ Prisma 7)
+      PRISMA_HIDE_UPDATE_MESSAGE: '1'
     depends_on:
       postgres:
         condition: service_healthy
