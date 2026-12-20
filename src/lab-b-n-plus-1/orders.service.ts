@@ -6,28 +6,20 @@ export class OrdersService {
   constructor(private readonly prisma: PrismaService) {}
 
   // หน้ารายการออเดอร์ล่าสุด 50 ใบ พร้อมชื่อลูกค้า
-  // TODO lab-b: request เดียวยิง SQL 51 ครั้ง (ดู header x-sql-count)
-  //             แก้ให้ได้ผลลัพธ์หน้าตาเหมือนเดิม แต่ยิง SQL น้อยลง
-  async latest() {
-    const orders = await this.prisma.order.findMany({
+  // เฉลย lab-b: ให้ Prisma ดึง user มาพร้อมกันด้วย select ซ้อน (ใช้ include ก็ได้)
+  // Prisma 7 ยิง 2 query: ออเดอร์ 50 ใบ แล้ว users WHERE id IN (...) อีกครั้งเดียว
+  // ได้ 2 query เสมอ ไม่ว่าจะมีกี่ออเดอร์
+  latest() {
+    return this.prisma.order.findMany({
       orderBy: { id: 'desc' },
       take: 50,
+      select: {
+        id: true,
+        status: true,
+        total: true,
+        createdAt: true,
+        user: { select: { name: true, email: true } },
+      },
     });
-
-    const result = [];
-    for (const order of orders) {
-      const user = await this.prisma.user.findUnique({
-        where: { id: order.userId },
-        select: { name: true, email: true },
-      });
-      result.push({
-        id: order.id,
-        status: order.status,
-        total: order.total,
-        createdAt: order.createdAt,
-        user,
-      });
-    }
-    return result;
   }
 }

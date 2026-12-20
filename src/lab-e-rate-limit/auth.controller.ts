@@ -5,7 +5,9 @@ import {
   HttpStatus,
   Post,
   UnauthorizedException,
+  UseGuards,
 } from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import * as argon2 from 'argon2';
 import z from 'zod';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -16,8 +18,8 @@ const loginSchema = z.object({
 });
 type LoginDto = z.infer<typeof loginSchema>;
 
-// TODO lab-e (2): จำกัด endpoint นี้ไว้ที่ 5 ครั้งต่อนาที ต่อ IP
-//                 เกินแล้วต้องได้ 429 Too Many Requests
+// เฉลย lab-e (2): guard ทำงานก่อน handler · request ที่เกิน limit ได้ 429 โดยไม่ถึงโค้ด argon2 เลย
+@UseGuards(ThrottlerGuard)
 @Controller('auth')
 export class AuthController {
   constructor(private readonly prisma: PrismaService) {}
@@ -25,6 +27,7 @@ export class AuthController {
   // รหัสผ่านของ user ทุกคนใน seed คือ password123
   // การเช็ครหัสผ่านด้วย argon2 ตั้งใจให้ช้าและกิน CPU (กันคนเดารหัสจากฐานข้อมูลที่หลุด)
   // ถ้ามีคนยิงเดารหัสรัวๆ CPU ของ server จะหมดไปกับงานนี้
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   @Post('login')
   async login(@Body({ schema: loginSchema }) dto: LoginDto) {
