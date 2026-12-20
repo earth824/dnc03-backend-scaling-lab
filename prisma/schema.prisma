@@ -37,11 +37,9 @@ model Order {
   status          String
   total           Int
   shippingAddress String      @map("shipping_address")
-  emailSent       Boolean     @default(false) @map("email_sent")
   createdAt       DateTime    @default(now()) @map("created_at")
   user            User        @relation(fields: [userId], references: [id])
   items           OrderItem[]
-  sentEmails      SentEmail[]
 
   // เฉลย lab-a: คอลัมน์ใน WHERE (user_id) ก่อน แล้วตามด้วยคอลัมน์ใน ORDER BY (created_at DESC)
   @@index([userId, createdAt(sort: Desc)], map: "idx_orders_user_created")
@@ -59,15 +57,4 @@ model OrderItem {
 
   @@index([orderId])
   @@map("order_items")
-}
-
-// ใช้ใน demo D: เก็บอีเมลที่ "ส่ง" ไปแล้ว เพื่อนับว่าลูกค้าได้อีเมลกี่ฉบับ
-model SentEmail {
-  id      Int      @id @default(autoincrement())
-  orderId Int      @map("order_id")
-  sentAt  DateTime @default(now()) @map("sent_at")
-  order   Order    @relation(fields: [orderId], references: [id])
-
-  @@index([orderId])
-  @@map("sent_emails")
 }
